@@ -1,6 +1,5 @@
-import { Outlet, Link, useLocation } from '@tanstack/react-router'
+import { Outlet, Link, useLocation, useNavigate } from '@tanstack/react-router'
 import {
-  Home,
   BookOpen,
   Map as MapIcon,
   Archive as ArchiveIcon,
@@ -10,27 +9,66 @@ import {
   Sun,
   Clock,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useDarkMode } from '../hooks/useDarkMode'
 import { MobileNav } from './MobileNav'
 import { HamburgerButton } from './HamburgerButton'
 import { cn } from '#/lib/utils'
+import { Button } from './ui/button'
+import { getCurrentUser, logout, type AuthUser } from '@/lib/auth'
+import AuthDialog from './AuthDialog'
 
 export function Layout() {
   const location = useLocation()
-  // const { isSignedIn } = useAuth()
+  const navigate = useNavigate()
   const isHomePage = location.pathname === '/'
   const { isDark, toggleDarkMode, mounted } = useDarkMode()
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const [user, setUser] = useState<AuthUser | null>(null)
+
+  useEffect(() => {
+    let active = true
+
+    getCurrentUser()
+      .then((currentUser) => {
+        if (active) {
+          setUser(currentUser)
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setUser(null)
+        }
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const handleLogout = async () => {
+    try {
+      await logout()
+    } finally {
+      setUser(null)
+      await navigate({ to: '/' })
+    }
+  }
 
   const navItems = [
-    { path: '/', label: 'Hjem', icon: Home },
-    { path: '/historie', label: 'Historie', icon: Clock },
-    { path: '/slektstre', label: 'Slektstre', icon: Users },
-    { path: '/arkiv', label: 'Arkiv', icon: ArchiveIcon },
-    { path: '/kart', label: 'Kart', icon: MapIcon },
-    { path: '/oppskrifter', label: 'Oppskrifter', icon: BookOpen },
+    { path: '/historie', label: 'Historie', icon: Clock, requiresAuth: true },
+    { path: '/slektstre', label: 'Slektstre', icon: Users, requiresAuth: true },
+    { path: '/arkiv', label: 'Arkiv', icon: ArchiveIcon, requiresAuth: true },
+    { path: '/kart', label: 'Kart', icon: MapIcon, requiresAuth: true },
+    {
+      path: '/oppskrifter',
+      label: 'Oppskrifter',
+      icon: BookOpen,
+      requiresAuth: true,
+    },
   ]
+
+  const visibleNavItems = navItems.filter((item) => !item.requiresAuth || user)
 
   return (
     <div
@@ -65,7 +103,7 @@ export function Layout() {
 
             {/* Desktop Navigation */}
             <nav className="hidden md:flex gap-1">
-              {navItems.map((item) => {
+              {visibleNavItems.map((item) => {
                 const Icon = item.icon
                 const isActive = location.pathname === item.path
                 return (
@@ -91,24 +129,22 @@ export function Layout() {
 
             <div className="flex items-center gap-2">
               {/* Dark Mode Toggle */}
-              <button
-                onClick={toggleDarkMode}
-                className={`p-2.5 transition-all ${
-                  isHomePage
-                    ? 'text-white/90 hover:text-white'
-                    : 'text-accent-foreground/80 hover:text-accent-foreground hover:bg-background/30'
-                }`}
-                aria-label="Toggle dark mode"
-                suppressHydrationWarning
-              >
-                {mounted &&
-                  (isDark ? (
-                    <Sun className="w-5 h-5" />
-                  ) : (
-                    <Moon className="w-5 h-5" />
-                  ))}
-                {!mounted && <Moon className="w-5 h-5" />}
-              </button>
+              {!isHomePage && (
+                <button
+                  onClick={toggleDarkMode}
+                  className="p-2.5 transition-all text-accent-foreground/80 hover:text-accent-foreground hover:bg-background/30"
+                  aria-label="Toggle dark mode"
+                  suppressHydrationWarning
+                >
+                  {mounted &&
+                    (isDark ? (
+                      <Sun className="w-5 h-5" />
+                    ) : (
+                      <Moon className="w-5 h-5" />
+                    ))}
+                  {!mounted && <Moon className="w-5 h-5" />}
+                </button>
+              )}
 
               {/* Hamburger Button for Mobile */}
               <HamburgerButton
@@ -117,26 +153,39 @@ export function Layout() {
               />
 
               {/* Desktop Profile & Auth */}
-              <Link
-                to="/profil"
-                className={`hidden md:block p-2.5 transition-all no-underline ${
-                  location.pathname === '/profil'
-                    ? 'bg-background/30 text-foreground'
-                    : isHomePage
-                      ? 'text-white/90 hover:text-white'
-                      : 'text-accent-foreground/80 hover:text-accent-foreground hover:bg-background/30'
-                }`}
-              >
-                <User className="w-5 h-5" />
-              </Link>
+              {user && (
+                <Link
+                  to="/profil"
+                  className={`hidden md:block p-2.5 transition-all no-underline ${
+                    location.pathname === '/profil'
+                      ? 'bg-background/30 text-foreground'
+                      : isHomePage
+                        ? 'text-white/90 hover:text-white'
+                        : 'text-accent-foreground/80 hover:text-accent-foreground hover:bg-background/30'
+                  }`}
+                >
+                  <User className="w-5 h-5" />
+                </Link>
+              )}
 
-              {/* <Button
-                className="hidden md:flex"
-                variant={isHomePage ? 'ghost' : 'default'}
-              >
-                <LogIn className="w-4 h-4" />
-                Logg inn
-              </Button> */}
+              {user ? (
+                <Button
+                  className="hidden md:flex"
+                  variant={isHomePage ? 'ghost' : 'default'}
+                  onClick={handleLogout}
+                >
+                  Logg ut
+                </Button>
+              ) : (
+                <AuthDialog
+                  onLoginSuccess={setUser}
+                  redirectTo={
+                    typeof (location.search as Record<string, unknown>).redirect === 'string'
+                      ? String((location.search as Record<string, unknown>).redirect)
+                      : undefined
+                  }
+                />
+              )}
             </div>
           </div>
         </div>
@@ -146,7 +195,8 @@ export function Layout() {
       <MobileNav
         isOpen={isMobileMenuOpen}
         onClose={() => setIsMobileMenuOpen(false)}
-        navItems={navItems}
+        navItems={visibleNavItems}
+        isAuthenticated={Boolean(user)}
       />
 
       {/* Main Content */}

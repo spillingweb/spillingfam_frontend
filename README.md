@@ -9,6 +9,15 @@ npm install
 npm run dev
 ```
 
+## Native authentication setup
+
+This frontend now uses Laravel Sanctum session auth.
+
+1. Copy `.env.example` to `.env` and set `VITE_API_URL` to your backend URL.
+2. Ensure backend CORS + Sanctum stateful domains include this frontend origin.
+3. Use `/auth` for login/register.
+4. Protected routes are checked in [`__root.tsx`](./src/routes/__root.tsx) before entering subroutes.
+
 # Building For Production
 
 To build this application for production:

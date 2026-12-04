@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 interface MobileNavProps {
   isOpen: boolean
   onClose: () => void
+  isAuthenticated: boolean
   navItems: Array<{
     path: string
     label: string
@@ -13,7 +14,12 @@ interface MobileNavProps {
   }>
 }
 
-export function MobileNav({ isOpen, onClose, navItems }: MobileNavProps) {
+export function MobileNav({
+  isOpen,
+  onClose,
+  navItems,
+  isAuthenticated,
+}: MobileNavProps) {
   const location = useLocation()
 
   return (
@@ -75,18 +81,33 @@ export function MobileNav({ isOpen, onClose, navItems }: MobileNavProps) {
 
           {/* Footer Actions */}
           <div className="p-4 border-t border-border space-y-2">
-            <Link
-              to="/profil"
-              onClick={onClose}
-              className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all no-underline ${
-                location.pathname === '/profile'
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-foreground hover:bg-muted'
-              }`}
-            >
-              <User className="w-5 h-5" />
-              <span className="font-medium">Profil</span>
-            </Link>
+            {isAuthenticated ? (
+              <Link
+                to="/profil"
+                onClick={onClose}
+                className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all no-underline ${
+                  location.pathname === '/profil'
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-foreground hover:bg-muted'
+                }`}
+              >
+                <User className="w-5 h-5" />
+                <span className="font-medium">Profil</span>
+              </Link>
+            ) : (
+              <Link
+                to="/"
+                onClick={onClose}
+                className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all no-underline ${
+                  location.pathname === '/auth'
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-foreground hover:bg-muted'
+                }`}
+              >
+                <User className="w-5 h-5" />
+                <span className="font-medium">Logg inn</span>
+              </Link>
+            )}
 
             {/* <Button className="w-full">
               <LogIn className="w-5 h-5" />
