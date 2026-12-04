@@ -11,19 +11,19 @@ import { useNavigate, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { login, register, type AuthUser } from '@/lib/auth'
-import { LogIn } from 'lucide-react'
+import { login, register } from '@/lib/auth'
 import { useAppForm } from '#/hooks/form'
 import { revalidateLogic } from '@tanstack/react-form'
+import toast from 'react-hot-toast'
 
 interface AuthDialogProps {
-  onLoginSuccess: (user: AuthUser) => void
   redirectTo?: string
 }
 
-const AuthDialog = ({ onLoginSuccess, redirectTo }: AuthDialogProps) => {
+const AuthDialog = ({ redirectTo }: AuthDialogProps) => {
   const [mode, setMode] = useState<'login' | 'register'>('login')
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [successMessage, setSuccessMessage] = useState<string | null>(null)
   const [dialogOpen, setDialogOpen] = useState(false)
 
   const navigate = useNavigate()
@@ -51,6 +51,7 @@ const AuthDialog = ({ onLoginSuccess, redirectTo }: AuthDialogProps) => {
             password: value.password,
             password_confirmation: value.passwordConfirmation,
           })
+          setSuccessMessage('Registrering vellykket! Logg inn for å fortsette.')
           setMode('login')
         } else {
           const response = await login({
@@ -60,12 +61,14 @@ const AuthDialog = ({ onLoginSuccess, redirectTo }: AuthDialogProps) => {
           })
 
           if (!response) {
-            setErrorMessage('Feil e-post eller passord')
+            setErrorMessage(
+              'Vi har problemer med å få kontakt med serveren, prøv igjen senere.',
+            )
             return
           }
 
-          onLoginSuccess(response.user)
           setDialogOpen(false)
+          toast.success('Innlogging vellykket!', { position: 'bottom-right' })
           await router.invalidate()
           await navigate({ to: redirectTo ?? '/profil' })
         }
@@ -81,15 +84,25 @@ const AuthDialog = ({ onLoginSuccess, redirectTo }: AuthDialogProps) => {
     },
   })
 
+  const handleDialogOpenAndClose = () => {
+    if (dialogOpen) {
+      setDialogOpen(false)
+      setErrorMessage(null)
+      setSuccessMessage(null)
+      form.reset()
+    } else {
+      setDialogOpen(true)
+    }
+  }
+
   return (
-    <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+    <Dialog open={dialogOpen} onOpenChange={handleDialogOpenAndClose}>
       <DialogTrigger asChild>
-        <Button
-          className="hidden md:flex"
-          variant="ghost"
-        >
-          <LogIn className="w-4 h-4" />
+        <Button className="group w-fit h-15 text-lg px-10" size="lg">
           Logg inn
+          <span className="ml-2 group-hover:translate-x-1 transition-transform duration-200">
+            →
+          </span>
         </Button>
       </DialogTrigger>
       <DialogContent>
@@ -109,6 +122,12 @@ const AuthDialog = ({ onLoginSuccess, redirectTo }: AuthDialogProps) => {
           }}
           className="space-y-5"
         >
+          {successMessage && (
+            <p className="text-accent p-3 border bg-accent/10">
+              {successMessage}
+            </p>
+          )}
+
           {/* Name field for registration */}
           {isRegister && (
             <form.AppField

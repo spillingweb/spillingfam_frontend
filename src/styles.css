@@ -24,8 +24,8 @@
   --card-foreground: oklch(33.32% 0.035 226.35);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(33.32% 0.035 226.35);
-  --primary: oklch(61.51% 0.149 42.34);
-  --primary-foreground: oklch(95.96% 0.013 41.20);
+  --primary: oklch(68.61% 0.117 43.92);
+  --primary-foreground: oklch(21.63% 0.040 42.58);
   --secondary: oklch(86.30% 0.019 106.79);
   --secondary-foreground: oklch(22.82% 0.013 107.39);
   --muted: oklch(92.65% 0.015 224.50);
@@ -74,7 +74,7 @@
   --muted: oklch(34.40% 0.023 107.57);
   --muted-foreground: oklch(79.18% 0.029 109.26);
   --accent: oklch(63.94% 0.067 162.48);
-  --accent-foreground: oklch(93.04% 0.013 167.16);
+  --accent-foreground: oklch(18.73% 0.012 167.01);
   --destructive: oklch(0.704 0.191 22.216);
   --destructive-foreground: oklch(93.04% 0.013 167.16);
   --border: oklch(34.40% 0.023 107.57);
@@ -189,7 +189,7 @@ body::after {
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring/50 selection:bg-accent/50;
   }
   body {
     background-color: var(--background);

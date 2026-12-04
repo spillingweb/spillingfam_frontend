@@ -5,12 +5,14 @@ import {
 } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
+import { Toaster } from 'react-hot-toast'
 
 import { Layout } from '../components/Layout'
 import { getCurrentUser } from '../lib/auth'
 
 import appCss from '../styles.css?url'
 import type { QueryClient } from '@tanstack/react-query'
+import { CheckCircle } from 'lucide-react'
 
 interface MyRouterContext {
   queryClient: QueryClient
@@ -18,12 +20,9 @@ interface MyRouterContext {
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({
   beforeLoad: async ({ location }) => {
-    if (location.pathname === '/') return
-    console.log(location)
-
     const user = await getCurrentUser()
 
-    if (!user) {
+    if (location.pathname !== '/' && !location.pathname.startsWith('/auth') && !user) {
       throw redirect({
         to: '/',
         search: {
@@ -31,6 +30,8 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         },
       })
     }
+
+    return { user }
   },
   head: () => ({
     meta: [
@@ -67,6 +68,24 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
     <>
       <HeadContent />
       {children}
+      <Toaster
+        toastOptions={{
+          duration: 4000,
+          className: '',
+          style: {
+            border: '1px solid var(--border)',
+            borderRadius: '0',
+          },
+          success: {
+            style: {
+              borderColor: 'var(--accent)',
+              background: 'var(--accent)',
+              color: 'var(--accent-foreground)',
+            },
+            icon: <CheckCircle />,
+          },
+        }}
+      />
       <TanStackDevtools
         config={{
           position: 'bottom-right',

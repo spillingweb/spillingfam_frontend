@@ -1,21 +1,18 @@
 import { Menu } from 'lucide-react'
-import { Button } from '@/components/ui/button'
 
 interface HamburgerButtonProps {
   onClick: () => void
   isHomePage: boolean
 }
 
-export function HamburgerButton({ onClick }: HamburgerButtonProps) {
+export function HamburgerButton({ onClick, isHomePage }: HamburgerButtonProps) {
   return (
-    <Button
+    <button
+      className={`cursor-pointer hover:text-primary transition-all md:hidden flex h-8 w-8 items-center justify-center ${isHomePage ? 'text-white' : 'text-accent-foreground'}`}
       onClick={onClick}
-      className="md:hidden"
-      variant="ghost"
-      size="icon-sm"
-      aria-label="Open menu"
+      aria-label="Mobilmeny"
     >
       <Menu className="w-6 h-6" />
-    </Button>
+    </button>
   )
 }

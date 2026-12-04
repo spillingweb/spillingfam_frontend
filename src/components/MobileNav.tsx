@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 interface MobileNavProps {
   isOpen: boolean
   onClose: () => void
+  onLogout: () => void
   isAuthenticated: boolean
   navItems: Array<{
     path: string
@@ -14,12 +15,7 @@ interface MobileNavProps {
   }>
 }
 
-export function MobileNav({
-  isOpen,
-  onClose,
-  navItems,
-  isAuthenticated,
-}: MobileNavProps) {
+export function MobileNav({ isOpen, onClose, navItems, onLogout }: MobileNavProps) {
   const location = useLocation()
 
   return (
@@ -65,7 +61,7 @@ export function MobileNav({
                     key={item.path}
                     to={item.path}
                     onClick={onClose}
-                    className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all no-underline ${
+                    className={`flex items-center gap-3 px-4 py-3 transition-all no-underline ${
                       isActive
                         ? 'bg-primary text-primary-foreground'
                         : 'text-foreground hover:bg-muted'
@@ -81,38 +77,24 @@ export function MobileNav({
 
           {/* Footer Actions */}
           <div className="p-4 border-t border-border space-y-2">
-            {isAuthenticated ? (
-              <Link
-                to="/profil"
-                onClick={onClose}
-                className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all no-underline ${
-                  location.pathname === '/profil'
-                    ? 'bg-primary text-primary-foreground'
-                    : 'text-foreground hover:bg-muted'
-                }`}
-              >
-                <User className="w-5 h-5" />
-                <span className="font-medium">Profil</span>
-              </Link>
-            ) : (
-              <Link
-                to="/"
-                onClick={onClose}
-                className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-all no-underline ${
-                  location.pathname === '/auth'
-                    ? 'bg-primary text-primary-foreground'
-                    : 'text-foreground hover:bg-muted'
-                }`}
-              >
-                <User className="w-5 h-5" />
-                <span className="font-medium">Logg inn</span>
-              </Link>
-            )}
-
-            {/* <Button className="w-full">
-              <LogIn className="w-5 h-5" />
-              <span>Logg inn</span>
-            </Button> */}
+            <Link
+              to="/profil"
+              onClick={onClose}
+              className={`flex items-center gap-3 px-4 py-3 transition-all no-underline ${
+                location.pathname === '/profil'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'text-foreground hover:bg-muted'
+              }`}
+            >
+              <User className="w-5 h-5" />
+              <span className="font-medium">Profil</span>
+            </Link>
+            <Button
+              className="hidden md:flex"
+              onClick={onLogout}
+            >
+              Logg ut
+            </Button>
           </div>
         </div>
       </div>

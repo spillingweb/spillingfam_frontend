@@ -1,4 +1,10 @@
-import { Outlet, Link, useLocation, useNavigate } from '@tanstack/react-router'
+import {
+  Outlet,
+  Link,
+  useLocation,
+  useRouteContext,
+  useRouter,
+} from '@tanstack/react-router'
 import {
   BookOpen,
   Map as MapIcon,
@@ -9,49 +15,27 @@ import {
   Sun,
   Clock,
 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useDarkMode } from '../hooks/useDarkMode'
 import { MobileNav } from './MobileNav'
 import { HamburgerButton } from './HamburgerButton'
-import { cn } from '#/lib/utils'
-import { Button } from './ui/button'
-import { getCurrentUser, logout, type AuthUser } from '@/lib/auth'
-import AuthDialog from './AuthDialog'
+import { logout } from '@/lib/auth'
+import toast from 'react-hot-toast'
 
 export function Layout() {
+  const { user } = useRouteContext({ from: '__root__' })
+  const router = useRouter()
   const location = useLocation()
-  const navigate = useNavigate()
   const isHomePage = location.pathname === '/'
   const { isDark, toggleDarkMode, mounted } = useDarkMode()
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
-  const [user, setUser] = useState<AuthUser | null>(null)
-
-  useEffect(() => {
-    let active = true
-
-    getCurrentUser()
-      .then((currentUser) => {
-        if (active) {
-          setUser(currentUser)
-        }
-      })
-      .catch(() => {
-        if (active) {
-          setUser(null)
-        }
-      })
-
-    return () => {
-      active = false
-    }
-  }, [])
 
   const handleLogout = async () => {
     try {
       await logout()
+      toast('Du er logget ut')
     } finally {
-      setUser(null)
-      await navigate({ to: '/' })
+      router.invalidate()
     }
   }
 
@@ -79,11 +63,11 @@ export function Layout() {
         className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
           isHomePage
             ? 'bg-transparent'
-            : 'bg-accent/95 backdrop-blur-md border-b border-accent shadow-sm'
+            : 'bg-accent border-b border-accent shadow-sm'
         }`}
       >
-        <div className={cn('mx-auto px-4 sm:px-6 lg:px-8')}>
-          <div className="flex items-center justify-between h-20">
+        <div className="mx-auto px-6 lg:px-8">
+          <div className="flex items-center max-md:justify-between gap-4 lg:gap-6 h-20">
             <Link to="/" className="group">
               <div
                 className={`transition-colors flex flex-col gap-1 ${
@@ -95,33 +79,31 @@ export function Layout() {
                 <div className="font-heading text-3xl tracking-tight">
                   Spilling
                 </div>
-                <div className="font-heading text-xs tracking-[0.3em] -mt-1 opacity-80">
+                <div className="font-heading text-sm tracking-widest -mt-1 opacity-80">
                   ANNO 1917
                 </div>
               </div>
             </Link>
 
             {/* Desktop Navigation */}
-            <nav className="hidden md:flex gap-1">
+            <nav className="hidden flex-1 md:flex h-full">
               {visibleNavItems.map((item) => {
-                const Icon = item.icon
-                const isActive = location.pathname === item.path
+                // const Icon = item.icon
                 return (
                   <Link
                     key={item.path}
                     to={item.path}
-                    className={`px-4 py-2 transition-all font-medium flex items-center gap-2 text-sm no-underline ${
-                      isActive
-                        ? isHomePage
-                          ? 'text-white underline underline-offset-4'
-                          : 'bg-background/30 text-foreground'
-                        : isHomePage
-                          ? 'text-white/90 hover:text-white'
-                          : 'text-accent-foreground/80 hover:text-accent-foreground hover:bg-background/30'
-                    }`}
+                    className="flex flex-col gap-1 transition-all font-medium font-heading tracking-wider items-center text-lg no-underline text-accent-foreground/90 group"
+                    activeProps={{
+                      className:
+                        'text-accent-foreground [&>span]:w-full [&>div]:scale-115',
+                    }}
                   >
-                    <Icon className="w-4 h-4" />
-                    {item.label}
+                    <div className="px-3 lg:px-5 mt-2 flex-1 flex items-center gap-1 group-hover:scale-115 group-hover:text-accent-foreground transition-all">
+                      {/* <Icon className="w-4 h-4" /> */}
+                      {item.label}
+                    </div>
+                    <span className="h-2 bg-primary w-0 group-hover:w-full transition-all origin-left" />
                   </Link>
                 )
               })}
@@ -167,25 +149,6 @@ export function Layout() {
                   <User className="w-5 h-5" />
                 </Link>
               )}
-
-              {user ? (
-                <Button
-                  className="hidden md:flex"
-                  variant={isHomePage ? 'ghost' : 'default'}
-                  onClick={handleLogout}
-                >
-                  Logg ut
-                </Button>
-              ) : (
-                <AuthDialog
-                  onLoginSuccess={setUser}
-                  redirectTo={
-                    typeof (location.search as Record<string, unknown>).redirect === 'string'
-                      ? String((location.search as Record<string, unknown>).redirect)
-                      : undefined
-                  }
-                />
-              )}
             </div>
           </div>
         </div>
@@ -197,6 +160,7 @@ export function Layout() {
         onClose={() => setIsMobileMenuOpen(false)}
         navItems={visibleNavItems}
         isAuthenticated={Boolean(user)}
+        onLogout={handleLogout}
       />
 
       {/* Main Content */}
