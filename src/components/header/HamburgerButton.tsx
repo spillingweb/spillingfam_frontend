@@ -8,7 +8,7 @@ interface HamburgerButtonProps {
 export function HamburgerButton({ onClick, isHomePage }: HamburgerButtonProps) {
   return (
     <button
-      className={`cursor-pointer hover:text-primary transition-all md:hidden flex h-8 w-8 items-center justify-center ${isHomePage ? 'text-white' : 'text-accent-foreground'}`}
+      className={`cursor-pointer hover:text-primary transition-all lg:hidden flex h-8 w-8 items-center justify-center ${isHomePage ? 'text-white' : 'text-accent-foreground'}`}
       onClick={onClick}
       aria-label="Mobilmeny"
     >

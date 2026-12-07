@@ -6,7 +6,7 @@ import {
   DialogHeader,
   Dialog,
   DialogTrigger,
-} from './ui/dialog'
+} from '../ui/dialog'
 import { useNavigate, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
 
