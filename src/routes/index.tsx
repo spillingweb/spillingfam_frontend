@@ -2,7 +2,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import HomeImg from '../assets/img/home.jpg';
 import { Heading } from '@/components/ui/heading'
 import { Button } from '#/components/ui/button';
-import AuthDialog from '#/components/auth/AuthDialog';
+import AuthDialog from '#/features/auth/AuthDialog';
 
 export const Route = createFileRoute('/')({
   component: Home,

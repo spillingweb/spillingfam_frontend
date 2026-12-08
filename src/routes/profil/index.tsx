@@ -1,10 +1,10 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
-import { getCurrentUser } from '#/lib/auth'
+import { resolveCurrentUser } from '#/lib/auth'
 import { Profile } from './-components/Profil'
 
 export const Route = createFileRoute('/profil/')({
-  beforeLoad: async ({ location }) => {
-    const user = await getCurrentUser()
+  beforeLoad: async ({ location, context }) => {
+    const user = await resolveCurrentUser(context.queryClient)
 
     if (!user) {
       const redirectTo = `${location.pathname}${location.search}${location.hash}`

@@ -6,12 +6,13 @@ import {
   DialogHeader,
   Dialog,
   DialogTrigger,
-} from '../ui/dialog'
+} from '@/components/ui/dialog'
 import { useNavigate, useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 
 import { Button } from '@/components/ui/button'
-import { login, register } from '@/lib/auth'
+import { authKeys, login, register } from '@/lib/auth'
 import { useAppForm } from '#/hooks/form'
 import { revalidateLogic } from '@tanstack/react-form'
 import toast from 'react-hot-toast'
@@ -28,6 +29,7 @@ const AuthDialog = ({ redirectTo }: AuthDialogProps) => {
 
   const navigate = useNavigate()
   const router = useRouter()
+  const queryClient = useQueryClient()
   const isRegister = mode === 'register'
 
   const form = useAppForm({
@@ -69,6 +71,7 @@ const AuthDialog = ({ redirectTo }: AuthDialogProps) => {
 
           setDialogOpen(false)
           toast.success('Innlogging vellykket!', { position: 'bottom-right' })
+          queryClient.setQueryData(authKeys.user(), response.user)
           await router.invalidate()
           await navigate({ to: redirectTo ?? '/profil' })
         }

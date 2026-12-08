@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { z } from 'zod'
-import { getCurrentUser, type AuthUser } from '#/lib/auth'
+import { currentUserQueryOptions } from '#/lib/auth'
 import { useAppForm } from '@/hooks/form'
 import { User, Camera, Save } from 'lucide-react'
 import { PageHeader } from '@/components/ui/page-header'
@@ -12,6 +12,7 @@ import {
   CardTitle,
   CardContent,
 } from '#/components/ui/card.tsx'
+import { useQuery } from '@tanstack/react-query'
 
 // Zod schemas for validation
 const personalInfoSchema = z.object({
@@ -29,15 +30,7 @@ export const Profile = () => {
     comments: false,
   })
 
-  const [user, setUser] = useState<AuthUser | null>(null)
-
-  useEffect(() => {
-    const fetchUser = async () => {
-      const currentUser = await getCurrentUser()
-      setUser(currentUser)
-    }
-    fetchUser()
-  }, [])
+  const { data: user } = useQuery(currentUserQueryOptions())
 
   // Personal Information Form
   const personalInfoForm = useAppForm({

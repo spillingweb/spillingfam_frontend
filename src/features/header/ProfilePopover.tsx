@@ -1,17 +1,20 @@
 import { LogOut, Settings } from 'lucide-react'
-import { Button } from '../ui/button'
-import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover'
-import { Separator } from '../ui/separator'
+import { Button } from '../../components/ui/button'
+import { Popover, PopoverContent, PopoverTrigger } from '../../components/ui/popover'
+import { Separator } from '../../components/ui/separator'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import type { AuthUser } from '#/lib/auth'
+import { cn } from '#/lib/utils'
 
 const ProfilePopover = ({
   user,
   handleLogout,
+  isHomePage,
 }: {
   user: AuthUser
   handleLogout: () => void
+  isHomePage: boolean
 }) => {
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false)
 
@@ -19,7 +22,13 @@ const ProfilePopover = ({
     <Popover open={isProfileMenuOpen} onOpenChange={setIsProfileMenuOpen}>
       <PopoverTrigger className="hidden lg:inline-flex">
         <div
-          className={`w-8 h-8 rounded-full ring ring-accent-foreground/90 ring-offset-4 ring-offset-accent hover:bg-primary transition-all text-accent-foreground/90 content-center font-semibold cursor-pointer ${isProfileMenuOpen ? 'bg-primary' : ''}`}
+          className={cn(
+            'w-8 h-8 rounded-full hover:bg-primary ring transition-all content-center font-semibold cursor-pointer',
+            isProfileMenuOpen && 'bg-primary',
+            isHomePage
+              ? 'text-white'
+              : 'ring-offset-accent text-accent-foreground/90 ring-offset-4 ',
+          )}
         >
           {user.name[0]}
         </div>

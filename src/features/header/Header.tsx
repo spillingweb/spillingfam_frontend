@@ -4,9 +4,10 @@ import {
   useRouter,
 } from '@tanstack/react-router'
 import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { MobileNav } from './MobileNav'
 import { HamburgerButton } from './HamburgerButton'
-import { logout } from '@/lib/auth'
+import { authKeys, logout } from '@/lib/auth'
 import toast from 'react-hot-toast'
 import DesktopNav from './DesktopNav'
 import ProfilePopover from './ProfilePopover'
@@ -18,14 +19,16 @@ const Header = () => {
   const isHomePage = location.pathname === '/'
   const { user } = useRouteContext({ from: '__root__' })
   const router = useRouter()
+  const queryClient = useQueryClient()
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
 
   const handleLogout = async () => {
     try {
       await logout()
       toast('Du er logget ut')
+      queryClient.setQueryData(authKeys.user(), null)
     } finally {
-      router.invalidate()
+      await router.invalidate()
     }
   }
 
@@ -53,14 +56,14 @@ const Header = () => {
           <Logo isHomePage={isHomePage} />
 
           {/* Desktop Navigation */}
-          <DesktopNav navItems={visibleNavItems} />
+          <DesktopNav navItems={visibleNavItems} isHomePage={isHomePage} />
 
           <div className="flex items-center gap-6">
             {/* Dark Mode Toggle */}
             {!isHomePage && <DarkModeToggle />}
 
             {/* Desktop Profile & Auth */}
-            {user && <ProfilePopover user={user} handleLogout={handleLogout} />}
+            {user && <ProfilePopover isHomePage={isHomePage} user={user} handleLogout={handleLogout} />}
 
             {/* Hamburger Button for Mobile */}
             <HamburgerButton

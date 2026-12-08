@@ -8,7 +8,7 @@ import { TanStackDevtools } from '@tanstack/react-devtools'
 import { Toaster } from 'react-hot-toast'
 
 import { Layout } from '../components/Layout'
-import { getCurrentUser } from '../lib/auth'
+import { resolveCurrentUser } from '../lib/auth'
 
 import appCss from '../styles.css?url'
 import type { QueryClient } from '@tanstack/react-query'
@@ -19,10 +19,10 @@ interface MyRouterContext {
 }
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({
-  beforeLoad: async ({ location }) => {
-    const user = await getCurrentUser()
+  beforeLoad: async ({ location, context }) => {
+    const user = await resolveCurrentUser(context.queryClient)
 
-    if (location.pathname !== '/' && !location.pathname.startsWith('/auth') && !user) {
+    if (location.pathname !== '/' && !user) {
       throw redirect({
         to: '/',
         search: {

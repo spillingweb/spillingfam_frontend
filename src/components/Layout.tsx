@@ -1,5 +1,5 @@
 import { Outlet, useLocation } from '@tanstack/react-router'
-import Header from './header/Header'
+import Header from '../features/header/Header'
 
 export function Layout() {
   const location = useLocation()
