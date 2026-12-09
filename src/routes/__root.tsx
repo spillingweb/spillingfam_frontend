@@ -72,6 +72,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         toastOptions={{
           duration: 4000,
           className: '',
+          position: 'bottom-left',
           style: {
             border: '1px solid var(--border)',
             borderRadius: '0',

@@ -1,8 +1,12 @@
 import { LogOut, Settings } from 'lucide-react'
 import { Button } from '../../components/ui/button'
-import { Popover, PopoverContent, PopoverTrigger } from '../../components/ui/popover'
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '../../components/ui/popover'
 import { Separator } from '../../components/ui/separator'
-import { Link } from '@tanstack/react-router'
+import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import type { AuthUser } from '#/lib/auth'
 import { cn } from '#/lib/utils'
@@ -17,6 +21,12 @@ const ProfilePopover = ({
   isHomePage: boolean
 }) => {
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false)
+  const navigate = useNavigate()
+
+  const handleGoToProfile = async () => {
+    await navigate({ to: '/profil' })
+    setIsProfileMenuOpen(false)
+  }
 
   return (
     <Popover open={isProfileMenuOpen} onOpenChange={setIsProfileMenuOpen}>
@@ -46,9 +56,9 @@ const ProfilePopover = ({
         <Separator />
         <ul className="flex flex-col gap-2">
           <li>
-            <Button variant="ghost" className="w-full justify-start">
+            <Button variant="ghost" className="w-full justify-start" onClick={handleGoToProfile} aria-label="Gå til profil">
               <Settings />
-              <Link to="/profil">Profil og innstillinger</Link>
+              Profil og innstillinger
             </Button>
           </li>
           <li>

@@ -7,6 +7,8 @@ export type Recipe = {
   ingredients: string
   instructions: string
   description?: string
+  image?: string
+  video?: string
 }
 
 export type RecipesQueryParams = {

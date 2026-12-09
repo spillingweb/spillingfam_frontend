@@ -6,8 +6,9 @@ import { Button } from '@/components/ui/button'
 import type { Recipe } from '../types'
 import type { PaginatedResponse } from '#/types/laravelResponses'
 import { Spinner } from '#/components/ui/spinner'
-import NewRecipeForm from './NewRecipeForm'
+import RecipeFormDialog from './RecipeFormDialog'
 import RecipeItem from './RecipeItem'
+import { Dialog, DialogTrigger } from '#/components/ui/dialog'
 
 type Props = {
   responseData?: PaginatedResponse<Recipe>
@@ -16,11 +17,22 @@ type Props = {
 }
 
 const RecipesPage = ({ responseData, isLoading }: Props) => {
-  const recipes = responseData?.data || []
-
   const [searchQuery, setSearchQuery] = useState('')
   const [showForm, setShowForm] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
+
+  console.log(editingId)
+
+  const recipes = responseData?.data || []
+
+  const toggleForm = () => {
+    if (showForm) {
+      setShowForm(!showForm)
+      setEditingId(null)
+    } else {
+      setShowForm(true)
+    }
+  }
 
   const handleEdit = (recipe: Recipe) => {
     setEditingId(recipe.id)
@@ -39,61 +51,65 @@ const RecipesPage = ({ responseData, isLoading }: Props) => {
 
   return (
     <div className="space-y-8">
-      <PageHeader
-        title="Familieoppskrifter"
-        description="Tradisjonelle oppskrifter bevart gjennom generasjoner"
-        action={
-          <Button
-            onClick={() => {
-              setShowForm(!showForm)
-              setEditingId(null)
-            }}
-          >
-            <Plus className="w-5 h-5" />
-            Legg til ny oppskrift
-          </Button>
-        }
-      />
-
-      <SearchInput
-        value={searchQuery}
-        onChange={setSearchQuery}
-        placeholder="Søk i oppskrifter..."
-      />
-
-      {/* Recipe Form */}
-      {showForm && (
-        <NewRecipeForm
-          editingId={editingId}
-          setEditingId={setEditingId}
-          recipes={recipes}
-          setShowForm={setShowForm}
+      <Dialog open={showForm} onOpenChange={toggleForm}>
+        <PageHeader
+          title="Familieoppskrifter"
+          description="Tradisjonelle oppskrifter bevart gjennom generasjoner"
+          action={
+            <DialogTrigger asChild>
+              <Button
+                onClick={() => {
+                  setEditingId(null)
+                }}
+              >
+                <Plus className="w-5 h-5" />
+                Legg til ny oppskrift
+              </Button>
+            </DialogTrigger>
+          }
         />
-      )}
 
-      {/* Loading spinner */}
-      {isLoading && (
-        <div className="col-span-2 text-center py-12">
-          <Spinner /> Laster inn oppskrifter...
-        </div>
-      )}
+        <SearchInput
+          value={searchQuery}
+          onChange={setSearchQuery}
+          placeholder="Søk i oppskrifter..."
+        />
 
-      {/* Recipes Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
-        {displayedRecipes.length === 0 ? (
-          <div className="col-span-2 text-center py-12 text-muted-foreground">
-            <p>Ingen oppskrifter funnet</p>
+        {/* Loading spinner */}
+        {isLoading && (
+          <div className="col-span-2 text-center py-12">
+            <Spinner /> Laster inn oppskrifter...
           </div>
-        ) : (
-          displayedRecipes.map((recipe) => (
-            <RecipeItem
-              key={recipe.id}
-              recipe={recipe}
-              handleEdit={handleEdit}
-            />
-          ))
         )}
-      </div>
+
+        {/* Recipes Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
+          {displayedRecipes.length === 0 ? (
+            <div className="col-span-2 text-center py-12 text-muted-foreground">
+              <p>Ingen oppskrifter funnet</p>
+            </div>
+          ) : (
+            displayedRecipes.map((recipe) => (
+              <RecipeItem
+                key={recipe.id}
+                recipe={recipe}
+                handleEdit={handleEdit}
+              />
+            ))
+          )}
+        </div>
+
+        {/* Recipe Form */}
+        <RecipeFormDialog
+          initialValues={
+            editingId
+              ? recipes.find((r) => r.id === editingId) || undefined
+              : undefined
+          }
+          onToggleForm={toggleForm}
+          setEditingId={setEditingId}
+        />
+      </Dialog>
     </div>
   )
 }

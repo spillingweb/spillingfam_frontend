@@ -4,6 +4,7 @@ import { Heading } from '#/components/ui/heading'
 import { ChefHat, Clock, Edit2, Trash2, Users } from 'lucide-react'
 import type { Recipe } from '../types'
 import { useDeleteRecipe } from '../hooks/data-fetching'
+import { DialogTrigger } from '#/components/ui/dialog'
 
 type Props = {
   recipe: Recipe
@@ -42,14 +43,16 @@ const RecipeItem = ({ recipe, handleEdit }: Props) => {
               </div>
             </div>
             <div className="flex gap-2">
-              <Button
-                onClick={() => handleEdit(recipe)}
-                variant="ghost"
-                size="icon-sm"
-                title="Rediger oppskrift"
-              >
-                <Edit2 className="w-5 h-5" />
-              </Button>
+              <DialogTrigger asChild>
+                <Button
+                  onClick={() => handleEdit(recipe)}
+                  variant="ghost"
+                  size="icon-sm"
+                  title="Rediger oppskrift"
+                >
+                  <Edit2 className="w-5 h-5" />
+                </Button>
+              </DialogTrigger>
               <Button
                 onClick={() => handleDeleteRecipe(recipe.id)}
                 variant="ghost"
