@@ -8,16 +8,20 @@ export type Recipe = {
   ingredients: string
   instructions: string
   display_image: string | null
-  images?: string[]
-  videos?: string[]
-  created_by?: string
+  created_by?: {
+    name: string
+    created_at: string
+    updated_at: string
+  }
   updated_by?: string
+  media: string[]
 }
 
 export type RecipeFormValues = {
   title: string
   prep_time: string
   portions: string
+  category: string
   ingredients: string
   instructions: string
   description: string

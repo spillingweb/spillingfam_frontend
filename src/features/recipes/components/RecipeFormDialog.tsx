@@ -10,12 +10,14 @@ import {
   DialogFooter,
 } from '#/components/ui/dialog'
 import { revalidateLogic } from '@tanstack/react-form'
+import { handleApiError } from '#/lib/api/errors'
 
 // Zod schema for recipe validation
 const recipeSchema = z.object({
   title: z.string().min(1, 'Gi oppskrifta en tittel'),
   prep_time: z.string().min(1, 'Oppgi en tilberedningstid'),
   portions: z.string().min(1, 'Oppgi et antall porsjoner'),
+  category: z.string().min(1, 'Oppgi en kategori'),
   ingredients: z.string().min(10, 'Oppgi noen ingredienser, minst 10 tegn'),
   instructions: z.string().min(10, 'Oppgi en fremgangsmåte, minst 10 tegn'),
   description: z.string(),
@@ -32,15 +34,10 @@ const recipeSchema = z.object({
 })
 
 type Props = {
-  setEditingId: (id: string | null) => void
   onToggleForm: () => void
   initialValues?: Recipe
 }
-const RecipeFormDialog = ({
-  setEditingId,
-  onToggleForm,
-  initialValues,
-}: Props) => {
+const RecipeFormDialog = ({ onToggleForm, initialValues }: Props) => {
   const createRecipe = useCreateRecipe()
   const updateRecipe = useUpdateRecipe()
 
@@ -50,11 +47,17 @@ const RecipeFormDialog = ({
     title: initialValues?.title || '',
     prep_time: initialValues?.prep_time || '',
     portions: initialValues?.portions || '',
+    category: initialValues?.category || '',
     ingredients: initialValues?.ingredients || '',
     instructions: initialValues?.instructions || '',
     description: initialValues?.description || '',
     display_image: null,
     // video: '',
+  }
+
+  const handleSuccess = () => {
+    onToggleForm()
+    recipeForm.reset()
   }
 
   // Recipe Form
@@ -74,6 +77,7 @@ const RecipeFormDialog = ({
         formData.append('title', validated.title)
         formData.append('prep_time', validated.prep_time)
         formData.append('portions', validated.portions)
+        formData.append('category', validated.category)
         formData.append('ingredients', validated.ingredients)
         formData.append('instructions', validated.instructions)
         formData.append('description', validated.description)
@@ -83,16 +87,22 @@ const RecipeFormDialog = ({
         }
 
         if (id) {
-          updateRecipe.mutate({ id, data: formData })
-          setEditingId(null)
+          await updateRecipe.mutateAsync(
+            { id, data: formData },
+            { onSuccess: handleSuccess },
+          )
         } else {
-          createRecipe.mutate(formData)
+          await createRecipe.mutateAsync(formData, {
+            onSuccess: handleSuccess,
+          })
         }
-
-        recipeForm.reset()
-        onToggleForm()
-      } catch (e) {
-        console.error('Validation error:', e)
+      } catch (error) {
+        handleApiError(error, {
+          form: recipeForm,
+          defaultMessage: id
+            ? 'Feil ved oppdatering av oppskriften.'
+            : 'Feil ved oppretting av oppskriften.',
+        })
       }
     },
   })
@@ -138,9 +148,20 @@ const RecipeFormDialog = ({
             )}
           </recipeForm.AppField>
 
-          {/* Image Field */}
-          <recipeForm.AppField name="display_image">
-            {(field) => <field.FileInput label="Bilde" accept="image/*" />}
+          {/* Category Field */}
+          <recipeForm.AppField name="category">
+            {(field) => (
+              <field.Select
+              label="Kategori"
+                options={[
+                  'Dessert',
+                  'Bakst',
+                  'Middag',
+                  'Tilbehør',
+                  'Drikke',
+                ].map((cat) => ({ value: cat, label: cat }))}
+              />
+            )}
           </recipeForm.AppField>
 
           {/* Ingredients Field */}
@@ -180,6 +201,11 @@ const RecipeFormDialog = ({
             </recipeForm.AppField>
           </div>
 
+          {/* Image Field */}
+          <recipeForm.AppField name="display_image">
+            {(field) => <field.FileInput label="Bilde" accept="image/*" />}
+          </recipeForm.AppField>
+
           {/* Video Field */}
           {/* <recipeForm.AppField name="video">
             {(field) => <field.Input type="file" label="Video" />}
@@ -192,7 +218,6 @@ const RecipeFormDialog = ({
             type="button"
             onClick={() => {
               onToggleForm()
-              setEditingId(null)
               recipeForm.reset()
             }}
             variant="secondary"

@@ -1,7 +1,3 @@
-// ============================================================
-// QUERY OPTIONS - Para usar con loaders de TanStack Router
-// ============================================================
-
 import {
   queryOptions,
   useMutation,
@@ -11,12 +7,23 @@ import {
   type UseQueryOptions,
 } from '@tanstack/react-query'
 import type { Recipe } from '../types'
-import { createRecipe, deleteRecipe, fetchRecipes, updateRecipe } from '../api'
+import {
+  createRecipe,
+  deleteRecipe,
+  fetchRecipe,
+  fetchRecipes,
+  searchRecipes,
+  updateRecipe,
+} from '../api'
 import type {
   PaginatedResponse,
   SingleApiResponse,
 } from '#/types/laravelResponses'
 import toast from 'react-hot-toast'
+
+// ============================================================
+// QUERY OPTIONS - Para usar con loaders de TanStack Router
+// ============================================================
 
 /**
  * Query options to fetch the list of recipes with pagination and filters
@@ -27,6 +34,28 @@ export const recipesQueryOptions = () =>
     queryKey: ['recipes'],
     queryFn: () => fetchRecipes(),
     staleTime: 1000 * 60 * 60 * 24, // 24 horas
+  })
+
+/**
+ * Query options para obtener un recipe específico por ID
+ * @param id ID del recipe a obtener
+ */
+export const recipeQueryOptions = (id: string) =>
+  queryOptions({
+    queryKey: ['recipes', id],
+    queryFn: () => fetchRecipe(id),
+    staleTime: 10 * 60 * 1000,
+  })
+
+/**
+ * Query options para buscar recipes por término de búsqueda
+ * @param searchTerm Término de búsqueda
+ */
+export const recipeSearchQueryOptions = (searchTerm: string) =>
+  queryOptions({
+    queryKey: ['recipe-search', searchTerm],
+    queryFn: () => searchRecipes(searchTerm),
+    staleTime: 10 * 60 * 1000,
   })
 
 // ============================================================

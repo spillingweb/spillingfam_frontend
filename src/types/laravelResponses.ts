@@ -27,9 +27,7 @@ export interface SingleApiResponse<T> {
   data: T;
 }
 
-// Generic API response type for error responses
-export interface ErrorApiResponse {
-  success: boolean;
-  message: string;
-  errors: Record<string, any>;
+export interface ApiErrorResponse {
+  message?: string
+  errors?: Record<string, string[]>
 }

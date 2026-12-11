@@ -7,7 +7,7 @@ import type { Recipe } from '../types'
 import type { PaginatedResponse } from '#/types/laravelResponses'
 import { Spinner } from '#/components/ui/spinner'
 import RecipeFormDialog from './RecipeFormDialog'
-import RecipeItem from './RecipeItem'
+import RecipeCard from './RecipeCard'
 import { Dialog, DialogTrigger } from '#/components/ui/dialog'
 
 type Props = {
@@ -19,22 +19,15 @@ type Props = {
 const RecipesPage = ({ responseData, isLoading }: Props) => {
   const [searchQuery, setSearchQuery] = useState('')
   const [showForm, setShowForm] = useState(false)
-  const [editingId, setEditingId] = useState<string | null>(null)
 
   const recipes = responseData?.data || []
 
   const toggleForm = () => {
     if (showForm) {
       setShowForm(!showForm)
-      setEditingId(null)
     } else {
       setShowForm(true)
     }
-  }
-
-  const handleEdit = (recipe: Recipe) => {
-    setEditingId(recipe.id)
-    setShowForm(true)
   }
 
   // Filter recipes by search query
@@ -43,71 +36,55 @@ const RecipesPage = ({ responseData, isLoading }: Props) => {
     return (
       recipe.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       recipe.ingredients.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      (recipe.category?.toLowerCase().includes(searchQuery.toLowerCase()) ?? false)
+      (recipe.category?.toLowerCase().includes(searchQuery.toLowerCase()) ??
+        false)
     )
   })
 
   return (
     <div className="space-y-8">
-      <Dialog open={showForm} onOpenChange={toggleForm}>
-        <PageHeader
-          title="Familieoppskrifter"
-          description="Tradisjonelle oppskrifter bevart gjennom generasjoner"
-          action={
+      <PageHeader
+        title="Familieoppskrifter"
+        description="Tradisjonelle oppskrifter bevart gjennom generasjoner"
+        action={
+          <Dialog open={showForm} onOpenChange={toggleForm}>
             <DialogTrigger asChild>
-              <Button
-                onClick={() => {
-                  setEditingId(null)
-                }}
-              >
+              <Button>
                 <Plus className="w-5 h-5" />
                 Legg til ny oppskrift
               </Button>
             </DialogTrigger>
-          }
-        />
+            <RecipeFormDialog onToggleForm={toggleForm} />
+          </Dialog>
+        }
+      />
 
-        <SearchInput
-          value={searchQuery}
-          onChange={setSearchQuery}
-          placeholder="Søk i oppskrifter..."
-        />
+      <SearchInput
+        value={searchQuery}
+        onChange={setSearchQuery}
+        placeholder="Søk i oppskrifter..."
+      />
 
-        {/* Loading spinner */}
-        {isLoading && (
-          <div className="col-span-2 text-center py-12">
-            <Spinner /> Laster inn oppskrifter...
-          </div>
-        )}
-
-        {/* Recipes Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
-          {displayedRecipes.length === 0 ? (
-            <div className="col-span-2 text-center py-12 text-muted-foreground">
-              <p>Ingen oppskrifter funnet</p>
-            </div>
-          ) : (
-            displayedRecipes.map((recipe) => (
-              <RecipeItem
-                key={recipe.id}
-                recipe={recipe}
-                handleEdit={handleEdit}
-              />
-            ))
-          )}
+      {/* Loading spinner */}
+      {isLoading && (
+        <div className="col-span-2 text-center py-12 flex flex-col gap-10 justify-center items-center">
+          <Spinner className="h-15 w-15" strokeWidth={1} /> Laster inn
+          oppskrifter...
         </div>
+      )}
 
-        {/* Recipe Form */}
-        <RecipeFormDialog
-          initialValues={
-            editingId
-              ? recipes.find((r) => r.id === editingId) || undefined
-              : undefined
-          }
-          onToggleForm={toggleForm}
-          setEditingId={setEditingId}
-        />
-      </Dialog>
+      {/* Recipes Grid */}
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 w-full">
+        {!isLoading && displayedRecipes.length === 0 ? (
+          <div className="col-span-2 text-center py-12 text-muted-foreground">
+            <p>Ingen oppskrifter funnet</p>
+          </div>
+        ) : (
+          displayedRecipes.map((recipe) => (
+            <RecipeCard key={recipe.id} recipe={recipe} />
+          ))
+        )}
+      </div>
     </div>
   )
 }

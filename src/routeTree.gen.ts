@@ -14,6 +14,7 @@ import { Route as ArkivIndexRouteImport } from './routes/arkiv/index'
 import { Route as HistorieIndexRouteImport } from './routes/historie/index'
 import { Route as KartIndexRouteImport } from './routes/kart/index'
 import { Route as OppskrifterIndexRouteImport } from './routes/oppskrifter/index'
+import { Route as OppskrifterOppskriftIdRouteImport } from './routes/oppskrifter/$oppskriftId'
 import { Route as ProfilIndexRouteImport } from './routes/profil/index'
 import { Route as SlektstreIndexRouteImport } from './routes/slektstre/index'
 
@@ -42,6 +43,11 @@ const OppskrifterIndexRoute = OppskrifterIndexRouteImport.update({
   path: '/oppskrifter/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OppskrifterOppskriftIdRoute = OppskrifterOppskriftIdRouteImport.update({
+  id: '/oppskrifter/$oppskriftId',
+  path: '/oppskrifter/$oppskriftId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProfilIndexRoute = ProfilIndexRouteImport.update({
   id: '/profil/',
   path: '/profil/',
@@ -55,6 +61,7 @@ const SlektstreIndexRoute = SlektstreIndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/oppskrifter/$oppskriftId': typeof OppskrifterOppskriftIdRoute
   '/arkiv/': typeof ArkivIndexRoute
   '/historie/': typeof HistorieIndexRoute
   '/kart/': typeof KartIndexRoute
@@ -64,6 +71,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/oppskrifter/$oppskriftId': typeof OppskrifterOppskriftIdRoute
   '/arkiv': typeof ArkivIndexRoute
   '/historie': typeof HistorieIndexRoute
   '/kart': typeof KartIndexRoute
@@ -74,6 +82,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/oppskrifter/$oppskriftId': typeof OppskrifterOppskriftIdRoute
   '/arkiv/': typeof ArkivIndexRoute
   '/historie/': typeof HistorieIndexRoute
   '/kart/': typeof KartIndexRoute
@@ -85,6 +94,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/oppskrifter/$oppskriftId'
     | '/arkiv/'
     | '/historie/'
     | '/kart/'
@@ -94,6 +104,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/oppskrifter/$oppskriftId'
     | '/arkiv'
     | '/historie'
     | '/kart'
@@ -103,6 +114,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/oppskrifter/$oppskriftId'
     | '/arkiv/'
     | '/historie/'
     | '/kart/'
@@ -113,6 +125,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  OppskrifterOppskriftIdRoute: typeof OppskrifterOppskriftIdRoute
   ArkivIndexRoute: typeof ArkivIndexRoute
   HistorieIndexRoute: typeof HistorieIndexRoute
   KartIndexRoute: typeof KartIndexRoute
@@ -158,6 +171,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OppskrifterIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/oppskrifter/$oppskriftId': {
+      id: '/oppskrifter/$oppskriftId'
+      path: '/oppskrifter/$oppskriftId'
+      fullPath: '/oppskrifter/$oppskriftId'
+      preLoaderRoute: typeof OppskrifterOppskriftIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profil/': {
       id: '/profil/'
       path: '/profil'
@@ -177,6 +197,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  OppskrifterOppskriftIdRoute: OppskrifterOppskriftIdRoute,
   ArkivIndexRoute: ArkivIndexRoute,
   HistorieIndexRoute: HistorieIndexRoute,
   KartIndexRoute: KartIndexRoute,

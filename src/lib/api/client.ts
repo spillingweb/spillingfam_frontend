@@ -1,7 +1,4 @@
-export interface ApiErrorResponse {
-  message?: string
-  errors?: Record<string, string[]>
-}
+import type { ApiErrorResponse } from "#/types/laravelResponses"
 
 interface ApiRequestOptions {
   allowUnauthorized?: boolean
@@ -78,14 +75,14 @@ async function parseJsonResponse<T>(response: Response) {
   }
 }
 
-function getErrorMessage(response: Response, body: ApiErrorResponse | null) {
+function getErrorMessage(body: ApiErrorResponse | null) {
   const firstError = body?.errors
     ? Object.values(body.errors)[0]?.[0]
     : undefined
-  const statusText = response.statusText || 'Ukjent API-feil'
 
-  return firstError ?? body?.message ?? statusText
+  return firstError ?? body?.message ?? 'Ukjent API-feil'
 }
+
 
 export async function apiFetch(
   url: string,
@@ -119,7 +116,7 @@ export async function apiRequest<T>(
   const body = await parseJsonResponse<ApiErrorResponse>(response)
 
   if (!response.ok) {
-    throw new Error(getErrorMessage(response, body))
+    throw new Error(getErrorMessage(body))
   }
 
   return body as T | null

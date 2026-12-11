@@ -9,7 +9,7 @@ const Logo = ({ isHomePage }: { isHomePage: boolean }) => {
         }`}
       >
         <div className="font-heading text-3xl tracking-tight">Spilling</div>
-        <div className="font-heading text-sm tracking-widest -mt-1 opacity-80">
+        <div className="font-heading text-sm tracking-widest -mt-1">
           ANNO 1917
         </div>
       </div>
