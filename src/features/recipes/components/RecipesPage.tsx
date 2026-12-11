@@ -21,8 +21,6 @@ const RecipesPage = ({ responseData, isLoading }: Props) => {
   const [showForm, setShowForm] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
 
-  console.log(editingId)
-
   const recipes = responseData?.data || []
 
   const toggleForm = () => {
@@ -45,7 +43,7 @@ const RecipesPage = ({ responseData, isLoading }: Props) => {
     return (
       recipe.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       recipe.ingredients.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      recipe.author.toLowerCase().includes(searchQuery.toLowerCase())
+      (recipe.category?.toLowerCase().includes(searchQuery.toLowerCase()) ?? false)
     )
   })
 

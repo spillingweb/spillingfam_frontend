@@ -1,7 +1,7 @@
 import { useAppForm } from '@/hooks/form'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
-import type { Recipe } from '../types'
+import type { Recipe, RecipeFormValues } from '../types'
 import { useCreateRecipe, useUpdateRecipe } from '../hooks/data-fetching'
 import {
   DialogHeader,
@@ -10,19 +10,25 @@ import {
   DialogFooter,
 } from '#/components/ui/dialog'
 import { revalidateLogic } from '@tanstack/react-form'
-import { useRouteContext } from '@tanstack/react-router'
 
 // Zod schema for recipe validation
 const recipeSchema = z.object({
   title: z.string().min(1, 'Gi oppskrifta en tittel'),
-  author: z.string().min(1, 'Oppgi en forfatter'),
   prep_time: z.string().min(1, 'Oppgi en tilberedningstid'),
   portions: z.string().min(1, 'Oppgi et antall porsjoner'),
   ingredients: z.string().min(10, 'Oppgi noen ingredienser, minst 10 tegn'),
   instructions: z.string().min(10, 'Oppgi en fremgangsmåte, minst 10 tegn'),
   description: z.string(),
-  image: z.string(),
-  video: z.string(),
+  display_image: z
+    .custom<FileList | null>(
+      (value) =>
+        value === null ||
+        (typeof FileList !== 'undefined' && value instanceof FileList),
+      'Ugyldig bildefil',
+    )
+    .nullable(),
+
+  // video: z.string(),
 })
 
 type Props = {
@@ -38,25 +44,22 @@ const RecipeFormDialog = ({
   const createRecipe = useCreateRecipe()
   const updateRecipe = useUpdateRecipe()
 
-  const { user } = useRouteContext({ from: '__root__' })
-
   const id = initialValues?.id || null
 
-  console.log(initialValues)
+  const defaultValues: RecipeFormValues = {
+    title: initialValues?.title || '',
+    prep_time: initialValues?.prep_time || '',
+    portions: initialValues?.portions || '',
+    ingredients: initialValues?.ingredients || '',
+    instructions: initialValues?.instructions || '',
+    description: initialValues?.description || '',
+    display_image: null,
+    // video: '',
+  }
 
   // Recipe Form
   const recipeForm = useAppForm({
-    defaultValues: initialValues || {
-      title: '',
-      author: user?.name || '',
-      prep_time: '',
-      portions: '',
-      ingredients: '',
-      instructions: '',
-      description: '',
-      image: '',
-      video: '',
-    },
+    defaultValues,
     validationLogic: revalidateLogic({
       modeAfterSubmission: 'change',
     }),
@@ -66,12 +69,24 @@ const RecipeFormDialog = ({
     onSubmit: async ({ value }) => {
       try {
         const validated = recipeSchema.parse(value)
+        const formData = new FormData()
+
+        formData.append('title', validated.title)
+        formData.append('prep_time', validated.prep_time)
+        formData.append('portions', validated.portions)
+        formData.append('ingredients', validated.ingredients)
+        formData.append('instructions', validated.instructions)
+        formData.append('description', validated.description)
+
+        if (validated.display_image) {
+          formData.append('display_image', validated.display_image[0])
+        }
 
         if (id) {
-          updateRecipe.mutate({ id, data: validated })
+          updateRecipe.mutate({ id, data: formData })
           setEditingId(null)
         } else {
-          createRecipe.mutate(validated)
+          createRecipe.mutate(formData)
         }
 
         recipeForm.reset()
@@ -106,13 +121,6 @@ const RecipeFormDialog = ({
             )}
           </recipeForm.AppField>
 
-          {/* Author Field */}
-          <recipeForm.AppField name="author">
-            {(field) => (
-              <field.Input label="Oppskriftsforfatter" placeholder="Navn" />
-            )}
-          </recipeForm.AppField>
-
           {/* Cook Time Field */}
           <recipeForm.AppField name="prep_time">
             {(field) => (
@@ -128,6 +136,11 @@ const RecipeFormDialog = ({
             {(field) => (
               <field.Input label="Porsjoner" placeholder="F.eks. 6-8" />
             )}
+          </recipeForm.AppField>
+
+          {/* Image Field */}
+          <recipeForm.AppField name="display_image">
+            {(field) => <field.FileInput label="Bilde" accept="image/*" />}
           </recipeForm.AppField>
 
           {/* Ingredients Field */}
@@ -167,15 +180,10 @@ const RecipeFormDialog = ({
             </recipeForm.AppField>
           </div>
 
-          {/* Image Field */}
-          <recipeForm.AppField name="image">
-            {(field) => <field.Input type="file" label="Bilde" />}
-          </recipeForm.AppField>
-
           {/* Video Field */}
-          <recipeForm.AppField name="video">
+          {/* <recipeForm.AppField name="video">
             {(field) => <field.Input type="file" label="Video" />}
-          </recipeForm.AppField>
+          </recipeForm.AppField> */}
         </div>
 
         <DialogFooter className="flex gap-3">

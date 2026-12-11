@@ -39,7 +39,7 @@ const RecipeItem = ({ recipe, handleEdit }: Props) => {
                   <Users className="w-4 h-4" />
                   {recipe.portions} porsjoner
                 </span>
-                <span>av {recipe.author}</span>
+                {/* <span>av {recipe.author}</span> */}
               </div>
             </div>
             <div className="flex gap-2">

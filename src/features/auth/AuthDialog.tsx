@@ -16,6 +16,8 @@ import { authKeys, login, register } from '@/lib/auth'
 import { useAppForm } from '#/hooks/form'
 import { revalidateLogic } from '@tanstack/react-form'
 import toast from 'react-hot-toast'
+import ErrorMessage from '#/components/ui/ErrorMessage'
+import { Eye, EyeOff } from 'lucide-react'
 
 interface AuthDialogProps {
   redirectTo?: string
@@ -26,6 +28,7 @@ const AuthDialog = ({ redirectTo }: AuthDialogProps) => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
   const [dialogOpen, setDialogOpen] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
 
   const navigate = useNavigate()
   const router = useRouter()
@@ -170,13 +173,26 @@ const AuthDialog = ({ redirectTo }: AuthDialogProps) => {
             children={(field) => (
               <field.Input
                 label="Passord"
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 autoComplete={isRegister ? 'new-password' : 'current-password'}
                 description={
                   isRegister
                     ? 'Passordet må være minst 6 tegn langt og inneholde minst én stor bokstav og ett tall'
                     : undefined
                 }
+                addon={
+                  <Button
+                    variant="ghost"
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    size="icon-sm"
+                    title={showPassword ? 'Skjul passord' : 'Vis passord'}
+                    aria-label={showPassword ? 'Skjul passord' : 'Vis passord'}
+                  >
+                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </Button>
+                }
+                addonPosition="end"
               />
             )}
             validators={{
@@ -184,14 +200,12 @@ const AuthDialog = ({ redirectTo }: AuthDialogProps) => {
                 if (!value) {
                   return 'Vennligst oppgi passord'
                 }
+                if (!isRegister) return
                 if (value.length < 6) {
                   return 'Passordet må være minst 6 tegn langt'
                 }
                 // Check for strong password
-                if (
-                  (isRegister && !/[A-Z]/.test(value)) ||
-                  (isRegister && !/[0-9]/.test(value))
-                ) {
+                if (!/[A-Z]/.test(value) || !/[0-9]/.test(value)) {
                   return 'Passordet må inneholde minst én stor bokstav og ett tall'
                 }
               },
@@ -242,6 +256,8 @@ const AuthDialog = ({ redirectTo }: AuthDialogProps) => {
             />
           )}
 
+          {errorMessage && <ErrorMessage message={errorMessage} />}
+
           <Button
             type="submit"
             className="w-full"
@@ -254,12 +270,6 @@ const AuthDialog = ({ redirectTo }: AuthDialogProps) => {
                 : 'Logg inn'}
           </Button>
 
-          {errorMessage && (
-            <p className="text-sm text-destructive" role="alert">
-              {errorMessage}
-            </p>
-          )}
-
           <DialogFooter>
             <Button
               type="button"
@@ -267,6 +277,8 @@ const AuthDialog = ({ redirectTo }: AuthDialogProps) => {
               className="w-full"
               onClick={() => {
                 setMode(isRegister ? 'login' : 'register')
+                setErrorMessage('')
+                setSuccessMessage('')
               }}
             >
               {isRegister

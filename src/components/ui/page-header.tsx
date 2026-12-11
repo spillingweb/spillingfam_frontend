@@ -9,7 +9,7 @@ interface PageHeaderProps {
 
 export function PageHeader({ title, description, action }: PageHeaderProps) {
   return (
-    <div className="mb-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+    <div className="mb-6 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8">
       <div>
         <Heading level="h2"> {title}</Heading>
         {description && (
