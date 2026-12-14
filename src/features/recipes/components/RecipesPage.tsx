@@ -76,7 +76,7 @@ const RecipesPage = ({ responseData, isLoading }: Props) => {
       {/* Recipes Grid */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 w-full">
         {!isLoading && displayedRecipes.length === 0 ? (
-          <div className="col-span-2 text-center py-12 text-muted-foreground">
+          <div className="col-span-full text-center py-12 text-muted-foreground">
             <p>Ingen oppskrifter funnet</p>
           </div>
         ) : (
